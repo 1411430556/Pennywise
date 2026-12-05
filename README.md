@@ -3,10 +3,7 @@
 一款本地优先的安卓记账 App：纸质账本质感的界面，支出 / 收入 / 转账三类流水，账户、预算、定期账单、分类、统计、导出一应俱全。数据只存在手机本机，不联网、不上传、不需要账号。
 
 <p>
-  <img src="docs/screens/home.png" width="24%" alt="首页" />
-  <img src="docs/screens/stats.png" width="24%" alt="统计" />
-  <img src="docs/screens/records.png" width="24%" alt="明细" />
-  <img src="docs/screens/add.png" width="24%" alt="记账" />
+  <img src="docs/screens/Pennywise.png" width="100%" alt="Pennywise 界面" />
 </p>
 
 ## 功能
