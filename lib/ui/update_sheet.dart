@@ -5,14 +5,60 @@ import '../theme/tokens.dart';
 import 'kit.dart';
 
 /// 更新弹层：检查 → 发现新版本 → 下载（显示线路与速度）→ 安装。
-Future<void> showUpdateSheet(BuildContext context, UpdateController c) {
-  return showSheet<void>(context, _UpdateSheet(controller: c));
+/// [dismissible] 为 false 时用于启动自动弹出：必须点「以后再说」或完成更新才能关闭，
+/// 避免用户误点遮罩后不知道有新版本。
+Future<void> showUpdateSheet(
+  BuildContext context,
+  UpdateController c, {
+  bool dismissible = true,
+}) {
+  return showSheet<void>(
+    context,
+    _UpdateSheet(controller: c, dismissible: dismissible),
+    isDismissible: dismissible,
+  );
+}
+
+/// 启动时自动弹出的更新提示：居中对话框，比底部弹层更显眼。
+/// 只能通过「立即更新」或「以后再说」关闭，点遮罩不会消失。
+Future<void> showUpdateDialog(BuildContext context, UpdateController c) {
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: const Color(0x66000000),
+    builder: (ctx) => Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 40),
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 380),
+        decoration: BoxDecoration(
+          color: C.paper,
+          borderRadius: BorderRadius.circular(C.rXl),
+          boxShadow: const [
+            BoxShadow(color: Color(0x33302518), blurRadius: 28, offset: Offset(0, 12), spreadRadius: -8),
+          ],
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+        child: SingleChildScrollView(
+          child: _UpdateSheet(controller: c, dismissible: true, inDialog: true),
+        ),
+      ),
+    ),
+  );
 }
 
 class _UpdateSheet extends StatelessWidget {
-  const _UpdateSheet({required this.controller});
+  const _UpdateSheet({
+    required this.controller,
+    this.dismissible = true,
+    this.inDialog = false,
+  });
 
   final UpdateController controller;
+  final bool dismissible;
+
+  /// 在居中对话框里展示时，标题用普通文本而不是底部弹层的把手样式
+  final bool inDialog;
 
   @override
   Widget build(BuildContext context) {
@@ -35,9 +81,15 @@ class _UpdateSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SheetHeader(
-                title: hasUpdate ? '发现新版本 v${release?.version ?? ''}' : '检查更新',
-              ),
+              if (inDialog)
+                Text(
+                  hasUpdate ? '发现新版本 v${release?.version ?? ''}' : '检查更新',
+                  style: T.display(C.t2xl, c: C.text),
+                )
+              else
+                SheetHeader(
+                  title: hasUpdate ? '发现新版本 v${release?.version ?? ''}' : '检查更新',
+                ),
               const SizedBox(height: 16),
               if (c.phase == UpdatePhase.checking) const _Busy(text: '正在检查更新…'),
               if (c.phase == UpdatePhase.upToDate) ...[
@@ -57,10 +109,18 @@ class _UpdateSheet extends StatelessWidget {
                 _meta('安装包', _sizeText(c.asset?.size ?? 0)),
                 const SizedBox(height: 16),
                 BigButton(
-                  label: '下载并安装',
+                  label: '立即更新',
                   icon: 'download',
                   onTap: () => c.download(),
                 ),
+                if (dismissible) ...[
+                  const SizedBox(height: 10),
+                  DashButton(
+                    label: '以后再说',
+                    icon: 'x',
+                    onTap: () => Navigator.of(context).maybePop(),
+                  ),
+                ],
               ],
               if (c.phase == UpdatePhase.downloading) ...[
                 const _Busy(text: '正在下载安装包…'),

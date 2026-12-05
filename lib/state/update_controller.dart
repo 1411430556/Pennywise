@@ -26,8 +26,9 @@ enum UpdatePhase {
   error,
 }
 
-/// 全局单例，App 启动时 [UpdateController.autoCheck] 静默检查一次。
-final UpdateController updateController = UpdateController();
+/// 全局实例，App 每次启动时 [UpdateController.autoCheck] 静默检查一次。
+/// 非 final 是为了测试里能替换成注入假服务的实例。
+UpdateController updateController = UpdateController();
 
 /// 检查更新状态机：检查 → 下载 → 校验 → 引导安装。
 ///
@@ -47,8 +48,6 @@ class UpdateController extends ChangeNotifier {
   static const String _storageKey = 'pennywise.update.v1';
   static const String _releasePage =
       'https://github.com/1411430556/Pennywise/releases/latest';
-  /// 启动时静默检查一次；30 分钟内重复冷启动不重复请求，避免打满 GitHub 匿名配额
-  static const Duration _autoCheckInterval = Duration(minutes: 30);
 
   final UpdateService _service;
   final ApkInstaller _installer;
@@ -148,16 +147,16 @@ class UpdateController extends ChangeNotifier {
     _notify();
   }
 
-  /// 启动时静默检查：24 小时内只请求一次，失败不打扰用户
+  /// 启动时静默检查：每次冷启动都查一次，失败不打扰用户。
+  /// 带 ETag 条件请求，未变更时 GitHub 直接回 304，不占配额也不产生流量。
   Future<void> autoCheck() async {
     await initialize();
     if (_disposed || _phase != UpdatePhase.idle) return;
-
-    final last = (_state['lastCheckAt'] as num?)?.toInt() ?? 0;
-    final elapsed = DateTime.now().millisecondsSinceEpoch - last;
-    if (elapsed < _autoCheckInterval.inMilliseconds) return;
     await check(silent: true);
   }
+
+  /// 是否发现了高于当前版本的新版本（供启动时决定要不要弹窗）
+  bool get hasUpdate => _phase == UpdatePhase.available;
 
   /// 手动或静默检查。静默检查失败时保持 idle，不显示错误
   Future<void> check({bool silent = false}) async {

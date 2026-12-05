@@ -440,10 +440,17 @@ class StepButton extends StatelessWidget {
 }
 
 /// 底部弹层容器
-Future<R?> showSheet<R>(BuildContext context, Widget child, {double? height}) {
+Future<R?> showSheet<R>(
+  BuildContext context,
+  Widget child, {
+  double? height,
+  bool isDismissible = true,
+}) {
   return showModalBottomSheet<R>(
     context: context,
     isScrollControlled: true,
+    isDismissible: isDismissible,
+    enableDrag: isDismissible,
     backgroundColor: Colors.transparent,
     barrierColor: const Color(0x4D302318),
     builder: (ctx) {
