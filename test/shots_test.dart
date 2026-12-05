@@ -36,7 +36,17 @@ Future<void> _boot() async {
   await _loadFont('ZCOOLXiaoWei', 'assets/fonts/ZCOOLXiaoWei-Regular.ttf');
 }
 
+/// 截图基准是在本机用 Windows 中文字体（微软雅黑）渲染出来的，
+/// Linux CI 上字体不同必然像素不一致，所以只在有该字体时跑。
+final bool _canShoot = File('C:/Windows/Fonts/msyh.ttc').existsSync();
+
 void main() {
+  if (!_canShoot) {
+    test('golden 截图需要本机中文字体（微软雅黑）', () {},
+        skip: '跳过：本机没有 C:/Windows/Fonts/msyh.ttc');
+    return;
+  }
+
   testWidgets('shot: 首页', (tester) async {
     await _boot();
     tester.view.physicalSize = const Size(1170, 2532);
