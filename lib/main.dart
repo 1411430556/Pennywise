@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'data/store.dart';
+import 'services/storage_service.dart';
+import 'state/update_controller.dart';
 import 'pages/add_page.dart';
 import 'pages/home_page.dart';
 import 'pages/me_page.dart';
@@ -12,7 +16,10 @@ import 'ui/tabbar.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Store.i.load();
+  await StorageService.instance.init();
   runApp(const PennyApp());
+  // 启动后静默检查一次更新：失败或已是最新都不打扰用户
+  unawaited(updateController.autoCheck());
 }
 
 class PennyApp extends StatelessWidget {

@@ -85,7 +85,7 @@ class _BudgetPageState extends State<BudgetPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('日均 ¥${(spent / 30).toStringAsFixed(1)}', style: T.sans(C.tXs, c: C.muted)),
+                    Text('日均 ¥${(spent / Fmt.daysInMonth(now)).toStringAsFixed(1)}', style: T.sans(C.tXs, c: C.muted)),
                     Text('按剩余天数每天可用 ¥${perDay.toStringAsFixed(1)}',
                         style: T.sans(C.tXs, c: C.text, w: FontWeight.w600)),
                   ],

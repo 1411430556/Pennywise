@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/seed.dart';
 import '../data/store.dart';
 import '../theme/tokens.dart';
 import '../ui/kit.dart';
@@ -87,9 +86,9 @@ class _MePageState extends State<MePage> {
           // 三个数字
           Row(
             children: [
-              _mini('总记账', Fmt.thousands(Seed.totalTxns)),
+              _mini('总记账', Fmt.thousands(s.totalTxnCount)),
               const SizedBox(width: 10),
-              _mini('记账月份', '${Seed.totalMonths}'),
+              _mini('记账月份', '${s.totalMonthCount}'),
               const SizedBox(width: 10),
               _mini('总资产', Fmt.moneyShort(s.totalAssets)),
             ],

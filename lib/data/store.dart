@@ -42,7 +42,6 @@ class Store extends ChangeNotifier {
     final sp = await SharedPreferences.getInstance();
     final raw = sp.getString(_kData);
     if (raw == null) {
-      txns = _seedTxns(DateTime.now());
       loaded = true;
       await persist();
     } else {
@@ -92,68 +91,6 @@ class Store extends ChangeNotifier {
         'exportWithNote': exportWithNote,
       }),
     );
-  }
-
-  /// 首次启动的示例流水，数值与设计稿一致（按「今天」相对生成）。
-  static List<Txn> _seedTxns(DateTime now) {
-    DateTime at(int daysAgo, int h, int m) {
-      final d = now.subtract(Duration(days: daysAgo));
-      return DateTime(d.year, d.month, d.day, h, m);
-    }
-
-    var n = 0;
-    Txn t(int daysAgo, int h, int m, double amount, String cat, String acc, String note) => Txn(
-          id: 'seed${n++}',
-          amount: amount,
-          categoryId: cat,
-          accountId: acc,
-          time: at(daysAgo, h, m),
-          note: note,
-          kind: amount > 0 ? TxKind.income : TxKind.expense,
-        );
-
-    return [
-      // 今天 12/5 · 支出 168.50（3 条）
-      t(0, 9, 12, -18.00, Seed.catFood, Seed.accWechat, '瑞幸咖啡'),
-      t(0, 8, 36, -4.00, Seed.catBus, Seed.accWechat, '地铁 2 号线'),
-      t(0, 7, 20, -146.50, Seed.catDaily, Seed.accBank, '盒马鲜生'),
-      // 昨天 12/4 · 支出 2,346.50（3 条）
-      t(1, 19, 40, -2200.00, Seed.catHome, Seed.accBank, '房租'),
-      t(1, 15, 2, 1200.00, Seed.catRoyalty, Seed.accBank, '稿费到账'),
-      t(1, 11, 15, -146.50, Seed.catOther, Seed.accCash, '药房'),
-      // 12/3 · 支出 482.00（2 条）
-      t(2, 20, 30, -380.00, Seed.catGift, Seed.accWechat, '朋友生日礼物'),
-      t(2, 12, 0, -102.00, Seed.catFun, Seed.accHuabei, '网易云音乐年费'),
-      // 12/2 · 支出 462.40
-      t(3, 12, 20, -32.00, Seed.catFood, Seed.accWechat, '楼下面馆'),
-      t(3, 18, 5, -286.40, Seed.catDaily, Seed.accBank, '超市采购'),
-      t(3, 9, 0, -46.00, Seed.catBus, Seed.accWechat, '打车'),
-      t(3, 14, 30, -98.00, Seed.catFun, Seed.accWechat, '电影票'),
-      // 12/1 · 支出 827.10 + 工资
-      t(4, 10, 0, -100.00, Seed.catPhone, Seed.accWechat, '话费充值'),
-      t(4, 16, 40, -527.10, Seed.catShop, Seed.accHuabei, '冬装'),
-      t(4, 8, 50, -200.00, Seed.catFood, Seed.accWechat, '同事聚餐'),
-      t(4, 9, 30, 11600.00, Seed.catSalary, Seed.accBank, '工资到账'),
-      // 11/13–11/30 共 18 天，合计 4,870.50：用于「比上月少 12%」与连续记账 23 天
-      t(5, 9, 0, -1200.00, Seed.catHome, Seed.accBank, '房租'),
-      t(6, 12, 30, -380.00, Seed.catFood, Seed.accWechat, '火锅'),
-      t(7, 18, 10, -256.00, Seed.catDaily, Seed.accBank, '超市'),
-      t(8, 12, 20, -320.00, Seed.catFood, Seed.accWechat, '日料'),
-      t(9, 8, 40, -180.00, Seed.catBus, Seed.accWechat, '打车'),
-      t(10, 15, 0, -420.00, Seed.catShop, Seed.accHuabei, '运动鞋'),
-      t(11, 8, 30, -96.00, Seed.catBus, Seed.accWechat, '地铁充值'),
-      t(12, 12, 10, -260.00, Seed.catFood, Seed.accBank, '午餐'),
-      t(13, 20, 0, -150.00, Seed.catFun, Seed.accWechat, '电影票'),
-      t(14, 17, 30, -300.00, Seed.catDaily, Seed.accBank, '日用品'),
-      t(15, 12, 0, -220.00, Seed.catFood, Seed.accWechat, '外卖'),
-      t(16, 9, 20, -120.00, Seed.catBus, Seed.accWechat, '打车'),
-      t(17, 12, 40, -180.00, Seed.catFood, Seed.accBank, '面馆'),
-      t(18, 19, 0, -240.00, Seed.catDaily, Seed.accBank, '超市'),
-      t(19, 12, 15, -160.00, Seed.catFood, Seed.accWechat, '快餐'),
-      t(20, 16, 30, -140.00, Seed.catFun, Seed.accWechat, '视频会员'),
-      t(21, 12, 5, -200.00, Seed.catFood, Seed.accBank, '聚餐'),
-      t(22, 10, 0, -48.50, Seed.catOther, Seed.accCash, '快递'),
-    ];
   }
 
   // ── 查询 ───────────────────────────────────────────────
@@ -268,6 +205,16 @@ class Store extends ChangeNotifier {
   double get totalDebt => accounts.where((a) => a.credit).fold(0.0, (s, a) => s + a.balance.abs());
   double get netWorth => totalAssets - totalDebt;
 
+  /// 累计记账笔数（全部流水）。
+  int get totalTxnCount => txns.length;
+
+  /// 累计记账月份数（有流水的自然月，含本月）。
+  int get totalMonthCount {
+    if (txns.isEmpty) return 0;
+    final months = txns.map((t) => t.time.year * 12 + t.time.month).toSet();
+    return months.length;
+  }
+
   double get monthlyFixed => recurrings.where((r) => r.active && !r.repay).fold(0.0, (s, r) => s + r.amount);
   int get activeRecurringCount => recurrings.where((r) => r.active).length;
 
@@ -369,7 +316,7 @@ class Store extends ChangeNotifier {
   Future<void> clearAll() async {
     final sp = await SharedPreferences.getInstance();
     await sp.clear();
-    txns = _seedTxns(DateTime.now());
+    txns = [];
     categories = Seed.categories();
     accounts = Seed.accounts();
     recurrings = Seed.recurrings();

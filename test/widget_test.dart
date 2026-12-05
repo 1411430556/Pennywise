@@ -19,12 +19,13 @@ void main() {
     expect(find.text('首页'), findsOneWidget);
   });
 
-  test('示例流水与汇总一致', () async {
+  test('首次启动没有任何流水，但分类与账户齐全', () async {
     SharedPreferences.setMockInitialValues({});
     await Store.i.load();
     final now = DateTime.now();
-    expect(Store.i.monthExpense(now), greaterThan(0));
+    expect(Store.i.txns, isEmpty);
+    expect(Store.i.monthExpense(now), 0);
     expect(Store.i.expenseCats, isNotEmpty);
-    expect(Store.i.netWorth, isNot(0));
+    expect(Store.i.accounts, isNotEmpty);
   });
 }

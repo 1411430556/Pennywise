@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/seed.dart';
 import '../data/store.dart';
+import '../state/update_controller.dart';
 import '../theme/tokens.dart';
 import '../ui/kit.dart';
 import '../ui/widgets.dart';
+import '../ui/update_sheet.dart';
 import '../util/fmt.dart';
 
 /// 设置：设计稿 settings.html
@@ -16,7 +17,6 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  bool _checking = false;
 
   @override
   Widget build(BuildContext context) {
@@ -100,19 +100,36 @@ class _SettingsPageState extends State<SettingsPage> {
           const SizedBox(height: 20),
           const GroupTitle('关于'),
           _grp([
-            ItRow(
-              icon: 'refresh',
-              label: '检查更新',
-              value: _checking ? '检查中…' : 'v1.0.0',
-              last: true,
-              trailing: _checking
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: C.accent),
-                    )
-                  : null,
-              onTap: _checkUpdate,
+            AnimatedBuilder(
+              animation: updateController,
+              builder: (context, _) {
+                final c = updateController;
+                final busy = c.phase == UpdatePhase.checking;
+                return ItRow(
+                  icon: 'refresh',
+                  label: '检查更新',
+                  value: busy
+                      ? '检查中…'
+                      : (c.currentVersionName.isEmpty ? '—' : 'v${c.currentVersionName}'),
+                  valueColor: c.hasUnseenUpdate ? C.primaryDeep : null,
+                  last: true,
+                  trailing: busy
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: C.accent),
+                        )
+                      : (c.hasUnseenUpdate
+                          ? Container(
+                              width: 8,
+                              height: 8,
+                              margin: const EdgeInsets.only(right: 4),
+                              decoration: const BoxDecoration(color: C.primary, shape: BoxShape.circle),
+                            )
+                          : null),
+                  onTap: () => _checkUpdate(context),
+                );
+              },
             ),
           ]),
           const SizedBox(height: 26),
@@ -122,7 +139,7 @@ class _SettingsPageState extends State<SettingsPage> {
               const SizedBox(height: 6),
               Text('数据只存在本机', style: T.sans(C.tXs, c: C.faint)),
               const SizedBox(height: 3),
-              Text('记账 ${Seed.totalMonths} 个月 · 共 ${Fmt.thousands(Seed.totalTxns)} 笔',
+              Text('记账 ${Store.i.totalMonthCount} 个月 · 共 ${Fmt.thousands(Store.i.totalTxnCount)} 笔',
                   style: T.sans(C.tXs, c: C.faint)),
             ],
           ),
@@ -326,12 +343,15 @@ class _SettingsPageState extends State<SettingsPage> {
     });
   }
 
-  Future<void> _checkUpdate() async {
-    setState(() => _checking = true);
-    await Future<void>.delayed(const Duration(milliseconds: 1200));
-    if (!mounted) return;
-    setState(() => _checking = false);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('已是最新版本 v1.0.0')));
+  /// 手动检查：打开弹层并强制请求一次（不等 30 分钟节流）
+  Future<void> _checkUpdate(BuildContext context) async {
+    final c = updateController;
+    final wasAvailable = c.phase == UpdatePhase.available;
+    showUpdateSheet(context, c);
+    // 已发现新版本时不再重复请求，弹层直接展示可下载状态
+    if (!wasAvailable) {
+      await c.check();
+    }
+    c.markSeen();
   }
 }

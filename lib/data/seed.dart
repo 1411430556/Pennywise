@@ -6,12 +6,6 @@ import 'models.dart';
 class Seed {
   Seed._();
 
-  /// 2023 年 3 月开始记账，示例流水只含最近两个月，更早的历史用基数补齐，
-  /// 让「总记账 / 记账月份」与设计稿一致。
-  static const totalTxns = 1842;
-  static const totalMonths = 33;
-  
-
   static const catFood = 'food';
   static const catBus = 'bus';
   static const catShop = 'shop';
@@ -53,25 +47,25 @@ class Seed {
       ];
 
   static List<Account> accounts() => [
-        Account(id: accCash, name: '现金', icon: 'wallet', balance: 428.00),
-        Account(id: accBank, name: '招行储蓄卡', icon: 'credit-card', balance: 24600.00, note: '尾号 4821'),
-        Account(id: accWechat, name: '微信钱包', icon: 'cash', balance: 1852.00),
+        Account(id: accCash, name: '现金', icon: 'wallet', balance: 0),
+        Account(id: accBank, name: '储蓄卡', icon: 'credit-card', balance: 0),
+        Account(id: accWechat, name: '微信钱包', icon: 'cash', balance: 0),
         Account(
           id: accHuabei,
           name: '花呗',
           icon: 'credit-card',
-          balance: -5600.00,
+          balance: 0,
           note: '额度 ¥8,000',
           credit: true,
           limit: 8000,
-          due: 1240.00,
+          due: 0,
         ),
         Account(
           id: accCredit,
-          name: '招行信用卡',
+          name: '信用卡',
           icon: 'credit-card',
           balance: 0,
-          note: '尾号 7733',
+          note: '尾号 0000',
           credit: true,
           limit: 20000,
           due: 0,

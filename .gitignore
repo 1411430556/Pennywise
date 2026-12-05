@@ -46,3 +46,11 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# 正式签名（不入库，CI 由 Secrets 还原）
+android/key.properties
+android/*.jks
+android/*.keystore
+
+# Kotlin 编译缓存
+android/.kotlin/
