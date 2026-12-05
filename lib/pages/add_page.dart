@@ -94,7 +94,7 @@ class _AddPageState extends State<AddPage> {
     final gap = compact ? 4.0 : 5.0;
     // 分类区固定两行高度（与设计稿一致），更多分类在区内滚动，避免挤走下方信息卡
     final cellW = (MediaQuery.of(context).size.width - 40 - 18) / 4;
-    final catH = cellW / 0.86 * 2 + 2;
+    final catH = cellW * 2 + 2;
     return Scaffold(
       backgroundColor: C.bg,
       body: PaperBackground(
@@ -215,7 +215,7 @@ class _AddPageState extends State<AddPage> {
                           padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
                           mainAxisSpacing: 2,
                           crossAxisSpacing: 6,
-                          childAspectRatio: 0.86,
+                          childAspectRatio: 1,
                           physics: const BouncingScrollPhysics(),
                           children: [
                             for (final c in _cats)
