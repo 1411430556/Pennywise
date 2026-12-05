@@ -6,12 +6,12 @@
   <img src="docs/screens/home.png" width="24%" alt="首页" />
   <img src="docs/screens/stats.png" width="24%" alt="统计" />
   <img src="docs/screens/records.png" width="24%" alt="明细" />
-  <img src="docs/screens/add.png" width="24%" alt="记一笔" />
+  <img src="docs/screens/add.png" width="24%" alt="记账" />
 </p>
 
 ## 功能
 
-- **记一笔**：支出 / 收入 / 转账，分类、账户、日期时间、备注，自带数字键盘。
+- **记账**：支出 / 收入 / 转账，分类、账户、日期时间、备注，自带数字键盘。
 - **首页**：本月支出与环比、收入、预算进度、今日支出与今日流水。
 - **明细**：按月查看全部流水，按天分组，左滑删除、点击编辑。
 - **统计**：周 / 月 / 年三种周期，总支出与环比、分类占比环形图、近七天柱状图、分类排行。
@@ -33,11 +33,11 @@
 | 明细 | `lib/pages/records_page.dart` | 按月流水，按天分组 |
 | 统计 | `lib/pages/stats_page.dart` | 周 / 月 / 年 |
 | 我的 | `lib/pages/me_page.dart` | 资产、预算、账单、分类入口 |
-| 记一笔 | `lib/pages/add_page.dart` | 数字键盘录入 |
+| 记账 | `lib/pages/add_page.dart` | 数字键盘录入 |
 | 流水详情 | `lib/pages/detail_page.dart` | 查看 / 编辑 / 删除 |
 | 账户 | `lib/pages/accounts_page.dart` | 资金账户与信用账户 |
 | 预算 | `lib/pages/budget_page.dart` | 总预算与分类预算 |
-| 定期账单 | `lib/pages/recurring_page.dart` | 自动记账的固定支出 |
+| 定期账单 | `lib/pages/recurring_page.dart` | 固定支出登记与到期日推算 |
 | 分类管理 | `lib/pages/categories_page.dart` | 分类与预算配置 |
 | 导出 | `lib/pages/export_page.dart` | CSV / 账单文本 / 备份 |
 | 设置 | `lib/pages/settings_page.dart` | 提醒与偏好 |
